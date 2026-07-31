@@ -3,13 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Snake Game</title>
+    <title>Arcade Games</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <main class="game-shell">
       <header class="topbar">
-        <h1>Snake</h1>
+        <h1 id="game-title">Arcade</h1>
         <div class="scoreboard">
           <span>Score: <strong id="score">0</strong></span>
           <span>Best: <strong id="best">0</strong></span>
@@ -18,12 +18,30 @@
 
       <section class="board-wrapper">
         <canvas id="game" width="420" height="420"></canvas>
-        <div id="overlay" class="overlay visible">
-          <h2 id="overlay-title">Press Start</h2>
-          <p id="overlay-text">Use arrow keys or WASD to move.</p>
-          <button id="start-btn">Start Game</button>
+        
+        <!-- Game Selection Menu -->
+        <div id="menu-overlay" class="overlay visible">
+          <h2 id="menu-title">Choose Your Game</h2>
+          <p id="menu-text">Select a game to start playing!</p>
+          <div class="game-buttons">
+            <button class="game-btn" data-game="snake">🐍 Snake</button>
+            <button class="game-btn" data-game="pong">🏓 Pong</button>
+            <button class="game-btn" data-game="breakout">🧱 Breakout</button>
+          </div>
+        </div>
+
+        <!-- Game Over / Pause Overlay -->
+        <div id="game-overlay" class="overlay">
+          <h2 id="overlay-title">Game Over</h2>
+          <p id="overlay-text">Your score was 0</p>
+          <button id="restart-btn">Play Again</button>
+          <button id="menu-btn">Back to Menu</button>
         </div>
       </section>
+
+      <footer class="controls-hint">
+        <p id="controls-info">Select a game to see controls</p>
+      </footer>
     </main>
 
     <script src="script.js"></script>
