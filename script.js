@@ -25,6 +25,7 @@ function loadBestScores() {
     breakout: Number(localStorage.getItem('breakout-best') || 0),
     tetris: Number(localStorage.getItem('tetris-best') || 0),
     memory: Number(localStorage.getItem('memory-best') || 0),
+    flappybird: Number(localStorage.getItem('flappybird-best') || 0),
   };
   updateBestDisplay();
 }
@@ -47,6 +48,7 @@ let paddle1, paddle2, ball, aiSpeed;
 let paddle, bricks, ballDir, lives;
 let tetrisBoard, tetromino, nextTetromino, dropCounter, dropInterval, lastTime;
 let cards, flippedCards, matchedPairs, canFlip;
+let bird, pipes, pipeTimer, gravity, lift, gameStarted;
 
 // ==================== SNAKE GAME ====================
 const SnakeGame = {
@@ -833,13 +835,171 @@ const MemoryGame = {
   }
 };
 
+// ==================== FLAPPY BIRD GAME ====================
+const FlappyBirdGame = {
+  controls: 'Space or Click to flap, game starts on first flap',
+  
+  init() {
+    bird = { x: 50, y: canvas.height / 2, velocity: 0, size: 20 };
+    pipes = [];
+    pipeTimer = 0;
+    gravity = 0.5;
+    lift = -8;
+    score = 0;
+    gameStarted = false;
+    scoreEl.textContent = score;
+  },
+
+  update() {
+    // Apply gravity
+    bird.velocity += gravity;
+    bird.y += bird.velocity;
+
+    // Check floor/ceiling collision
+    if (bird.y + bird.size >= canvas.height || bird.y <= 0) {
+      this.gameOver(`You hit the ground! Score: ${score}`);
+      return;
+    }
+
+    // Generate pipes
+    pipeTimer++;
+    if (pipeTimer > 100) {
+      pipeTimer = 0;
+      const gapSize = 150;
+      const minPipeHeight = 50;
+      const maxPipeHeight = canvas.height - gapSize - minPipeHeight;
+      const topHeight = Math.floor(Math.random() * (maxPipeHeight - minPipeHeight + 1)) + minPipeHeight;
+      
+      pipes.push({
+        x: canvas.width,
+        topHeight: topHeight,
+        bottomY: topHeight + gapSize,
+        width: 50,
+        passed: false
+      });
+    }
+
+    // Update pipes
+    for (let i = pipes.length - 1; i >= 0; i--) {
+      pipes[i].x -= 3;
+
+      // Check collision with pipes
+      if (
+        bird.x < pipes[i].x + pipes[i].width &&
+        bird.x + bird.size > pipes[i].x &&
+        (bird.y < pipes[i].topHeight || bird.y + bird.size > pipes[i].bottomY)
+      ) {
+        this.gameOver(`You hit a pipe! Score: ${score}`);
+        return;
+      }
+
+      // Score when passing pipe
+      if (!pipes[i].passed && pipes[i].x + pipes[i].width < bird.x) {
+        pipes[i].passed = true;
+        score++;
+        scoreEl.textContent = score;
+        saveBestScore();
+      }
+
+      // Remove off-screen pipes
+      if (pipes[i].x + pipes[i].width < 0) {
+        pipes.splice(i, 1);
+      }
+    }
+
+    this.draw();
+  },
+
+  draw() {
+    ctx.fillStyle = '#70c5ce';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Draw pipes
+    for (const pipe of pipes) {
+      ctx.fillStyle = '#22c55e';
+      ctx.fillRect(pipe.x, 0, pipe.width, pipe.topHeight);
+      ctx.fillRect(pipe.x, pipe.bottomY, pipe.width, canvas.height - pipe.bottomY);
+      
+      // Pipe caps
+      ctx.fillStyle = '#16a34a';
+      ctx.fillRect(pipe.x - 5, pipe.topHeight - 20, pipe.width + 10, 20);
+      ctx.fillRect(pipe.x - 5, pipe.bottomY, pipe.width + 10, 20);
+    }
+
+    // Draw bird
+    ctx.fillStyle = '#fbbf24';
+    ctx.beginPath();
+    ctx.arc(bird.x + bird.size/2, bird.y + bird.size/2, bird.size/2, 0, Math.PI * 2);
+    ctx.fill();
+    
+    // Bird eye
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.arc(bird.x + bird.size/2 + 5, bird.y + bird.size/2 - 3, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#000';
+    ctx.beginPath();
+    ctx.arc(bird.x + bird.size/2 + 6, bird.y + bird.size/2 - 3, 2, 0, Math.PI * 2);
+    ctx.fill();
+    
+    // Bird beak
+    ctx.fillStyle = '#f97316';
+    ctx.beginPath();
+    ctx.moveTo(bird.x + bird.size/2 + 8, bird.y + bird.size/2);
+    ctx.lineTo(bird.x + bird.size/2 + 15, bird.y + bird.size/2 + 3);
+    ctx.lineTo(bird.x + bird.size/2 + 8, bird.y + bird.size/2 + 6);
+    ctx.fill();
+
+    // Ground
+    ctx.fillStyle = '#ded895';
+    ctx.fillRect(0, canvas.height - 10, canvas.width, 10);
+
+    if (!gameStarted) {
+      ctx.fillStyle = 'rgba(0,0,0,0.5)';
+      ctx.font = '20px Arial';
+      ctx.textAlign = 'center';
+      ctx.fillText('Press Space or Click to Start', canvas.width / 2, canvas.height / 2 - 50);
+    }
+  },
+
+  flap() {
+    if (!gameStarted) {
+      gameStarted = true;
+    }
+    bird.velocity = lift;
+  },
+
+  handleKey(key) {
+    if (key === ' ') {
+      this.flap();
+    }
+  },
+
+  gameOver(message) {
+    running = false;
+    clearInterval(gameLoop);
+    overlayTitle.textContent = 'Game Over';
+    overlayText.textContent = message;
+    overlay.classList.add('visible');
+    startBtn.textContent = 'Play Again';
+  },
+
+  start() {
+    this.init();
+    running = true;
+    overlay.classList.remove('visible');
+    gameLoop = setInterval(() => this.update(), 1000 / 60);
+  }
+};
+
 // ==================== GAME MANAGER ====================
 const games = {
   snake: SnakeGame,
   pong: PongGame,
   breakout: BreakoutGame,
   tetris: TetrisGame,
-  memory: MemoryGame
+  memory: MemoryGame,
+  flappybird: FlappyBirdGame
 };
 
 function switchGame(gameName) {
@@ -867,6 +1027,9 @@ function switchGame(gameName) {
   } else if (gameName === 'memory') {
     MemoryGame.init();
     MemoryGame.draw();
+  } else if (gameName === 'flappybird') {
+    FlappyBirdGame.init();
+    FlappyBirdGame.draw();
   }
   
   overlayTitle.textContent = gameName.charAt(0).toUpperCase() + gameName.slice(1);
@@ -910,6 +1073,12 @@ canvas.addEventListener('click', (event) => {
   const x = (event.clientX - rect.left) * scaleX;
   const y = (event.clientY - rect.top) * scaleY;
   MemoryGame.handleClick(x, y);
+});
+
+// Handle click for Flappy Bird
+canvas.addEventListener('click', (event) => {
+  if (!running || currentGame !== 'flappybird') return;
+  FlappyBirdGame.flap();
 });
 
 // Initialize
