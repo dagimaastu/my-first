@@ -3,13 +3,22 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Snake Game</title>
+    <title>Retro Arcade Games</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <main class="game-shell">
       <header class="topbar">
-        <h1>Snake</h1>
+        <div class="game-selector">
+          <label for="game-select">Game:</label>
+          <select id="game-select">
+            <option value="snake">Snake</option>
+            <option value="pong">Pong</option>
+            <option value="breakout">Breakout</option>
+            <option value="tetris">Tetris</option>
+            <option value="memory">Memory Match</option>
+          </select>
+        </div>
         <div class="scoreboard">
           <span>Score: <strong id="score">0</strong></span>
           <span>Best: <strong id="best">0</strong></span>
@@ -19,11 +28,15 @@
       <section class="board-wrapper">
         <canvas id="game" width="420" height="420"></canvas>
         <div id="overlay" class="overlay visible">
-          <h2 id="overlay-title">Press Start</h2>
-          <p id="overlay-text">Use arrow keys or WASD to move.</p>
+          <h2 id="overlay-title">Select a Game</h2>
+          <p id="overlay-text">Choose a game from the dropdown and press Start.</p>
           <button id="start-btn">Start Game</button>
         </div>
       </section>
+
+      <footer class="controls-info">
+        <p id="controls-text">Snake: Arrow keys or WASD to move</p>
+      </footer>
     </main>
 
     <script src="script.js"></script>
