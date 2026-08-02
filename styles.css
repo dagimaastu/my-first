@@ -30,6 +30,33 @@ body {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 1rem;
+  gap: 1rem;
+}
+
+.game-selector {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.game-selector label {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.game-selector select {
+  padding: 0.4rem 0.8rem;
+  border-radius: 8px;
+  border: 2px solid #334155;
+  background: #1e293b;
+  color: #f8fafc;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.game-selector select:focus {
+  outline: none;
+  border-color: #4ade80;
 }
 
 h1 {
@@ -89,4 +116,15 @@ button {
 
 button:hover {
   transform: translateY(-1px);
+}
+
+.controls-info {
+  margin-top: 1rem;
+  text-align: center;
+  font-size: 0.85rem;
+  color: #94a3b8;
+}
+
+.controls-info p {
+  margin: 0;
 }
